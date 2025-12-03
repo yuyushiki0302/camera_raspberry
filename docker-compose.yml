@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # Flaskサーバー（顔認証API）
+  flask-api:
+    build: .
+    container_name: face_recognition_api
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./:/app
+      - db-data:/app/data
+    environment:
+      - FLASK_ENV=development
+      - DATABASE_PATH=/app/data/face_recognition.db
+    networks:
+      - face-recognition-net
+    restart: unless-stopped
+
+  # SQLiteデータベース用ボリューム管理
+  # （実際のSQLiteはファイルベースなので、専用コンテナは不要）
+  # ボリュームマウントでデータ永続化
+
+volumes:
+  db-data:
+    driver: local
+
+networks:
+  face-recognition-net:
+    driver: bridge
